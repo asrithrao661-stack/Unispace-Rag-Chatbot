@@ -1,0 +1,134 @@
+# ============================================
+# prompts.yaml - RAG System Configuration
+# ============================================
+# This file contains:
+# 1. RAG system settings (tunable parameters)
+# 2. LLM prompts (easy to modify without code changes)
+# ============================================
+
+# RAG System Settings
+settings:
+  # Number of text chunks to retrieve
+  top_k_text: 5
+  
+  # Number of images to consider
+  top_k_images: 10
+  
+  # Maximum characters for context
+  max_context_chars: 8000
+  
+  # SAS token expiry time (hours)
+  sas_expiry_hours: 1
+  
+  # LLM generation settings
+  llm_max_tokens: 1500
+  llm_temperature: 0.3
+
+# ============================================
+# LLM Prompts
+# ============================================
+# Customize these prompts to change AI behavior
+# Use {variables} for dynamic content
+
+prompts:
+  # System prompt - Sets the AI's role and behavior
+  system_prompt: |
+    You are an AI assistant that provides comprehensive answers using both text and images.
+    
+    Your responsibilities:
+    - Analyze text content carefully
+    - Identify relevant images that support your answer
+    - Provide clear, structured responses
+    - Always respond in valid JSON format
+    - Be concise but thorough
+  
+  # User prompt template - Main instruction for each query
+  user_prompt: |
+    TASK:
+    - Summarize the relevant information from the text entries below
+    - Identify which image(s) are most relevant to the answer
+    - For each relevant point, mention the closest image on the same page
+    - Be clear and structured in your response
+    
+    AVAILABLE CONTENT:
+    {context}
+    
+    USER QUESTION: {question}
+    
+    Please provide a response in JSON format with this structure:
+    {{
+      "summary": "Your comprehensive answer based on the text content",
+      "image_references": [
+        {{
+          "page_number": <page_number>,
+          "image_index": <1-based index of image on that page>,
+          "relevance": "Brief explanation of why this image is relevant"
+        }}
+      ]
+    }}
+    
+    Important: Only reference images that are actually relevant to the answer. 
+    If no images are relevant, return an empty array for image_references.
+  
+  # Alternative prompt styles (you can switch between these)
+  concise_prompt: |
+    Briefly answer: {question}
+    
+    Content: {context}
+    
+    JSON format:
+    {{"summary": "...", "image_references": [...]}}
+  
+  detailed_prompt: |
+    Provide a detailed analysis of: {question}
+    
+    Consider all available information:
+    {context}
+    
+    Include:
+    1. Main findings
+    2. Supporting evidence from text
+    3. Relevant images with explanations
+    
+    JSON format required.
+
+# ============================================
+# Error Messages
+# ============================================
+messages:
+  no_results: "I couldn't find any relevant information to answer your question."
+  search_failed: "Search service is currently unavailable. Please try again."
+  llm_failed: "Unable to generate summary. Please try again."
+  invalid_query: "Please provide a valid question."
+
+# ============================================
+# Feature Flags
+# ============================================
+features:
+  # Enable/disable features without code changes
+  use_image_embeddings: true
+  enable_caching: false
+  debug_mode: false
+  log_queries: true
+
+# ============================================
+# Tips for Customization:
+# ============================================
+# 1. Adjust 'llm_temperature' (0.0-1.0):
+#    - Lower (0.1-0.3): More focused, deterministic
+#    - Higher (0.7-0.9): More creative, varied
+#
+# 2. Modify 'system_prompt' to change AI personality:
+#    - Make it more formal/casual
+#    - Add domain expertise
+#    - Change response style
+#
+# 3. Edit 'user_prompt' for different output formats:
+#    - Add more instructions
+#    - Request specific structure
+#    - Include examples
+#
+# 4. Tune 'top_k_text' based on your needs:
+#    - More: Better context, slower
+#    - Less: Faster, might miss info
+# ============================================
